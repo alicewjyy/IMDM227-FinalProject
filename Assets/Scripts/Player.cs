@@ -1,69 +1,98 @@
-
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+[RequireComponent(typeof(Rigidbody))]
 public class Player : MonoBehaviour
 {
     public float moveSpeed = 5f;
 
     // Jump settings
     public float jumpForce = 5f;
-    public float gravity = -9.81f;
 
-    private float verticalVelocity = 0f;
-    private bool isGrounded = true;
+    private Rigidbody rb;
+
+    private Vector2 moveInput;
+    private bool jumpRequested;
+    private bool isGrounded;
+
+    void Awake()
+    {
+        rb = GetComponent<Rigidbody>();
+
+        // Prevent the player from tipping over
+        rb.freezeRotation = true;
+    }
 
     void Update()
     {
-        Vector2 input = Vector2.zero;
-
         Keyboard keyboard = Keyboard.current;
 
         if (keyboard == null)
             return;
 
+        moveInput = Vector2.zero;
+
         if (keyboard.wKey.isPressed)
-            input.y += 1f;
+            moveInput.y += 1f;
 
         if (keyboard.sKey.isPressed)
-            input.y -= 1f;
+            moveInput.y -= 1f;
 
         if (keyboard.aKey.isPressed)
-            input.x -= 1f;
+            moveInput.x -= 1f;
 
         if (keyboard.dKey.isPressed)
-            input.x += 1f;
+            moveInput.x += 1f;
 
-        Vector3 move = new Vector3(input.x, 0f, input.y);
-
-        move = move.normalized;
-
-        transform.position += move * moveSpeed * Time.deltaTime;
+        moveInput = moveInput.normalized;
 
         // Jump
         if (keyboard.spaceKey.wasPressedThisFrame && isGrounded)
         {
-            verticalVelocity = jumpForce;
+            jumpRequested = true;
+        }
+    }
+
+    void FixedUpdate()
+    {
+        // Horizontal movement
+        Vector3 move = new Vector3(
+            moveInput.x,
+            0f,
+            moveInput.y
+        );
+
+        Vector3 velocity = rb.velocity;
+
+        velocity.x = move.x * moveSpeed;
+        velocity.z = move.z * moveSpeed;
+
+        rb.velocity = velocity;
+
+        // Jump
+        if (jumpRequested && isGrounded)
+        {
+            rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
             isGrounded = false;
         }
 
-        // Gravity
-        verticalVelocity += gravity * Time.deltaTime;
+        jumpRequested = false;
+    }
 
-        transform.position += Vector3.up * verticalVelocity * Time.deltaTime;
-
-        // Ground check
-        if (transform.position.y <= 0f)
+    void OnCollisionStay(Collision collision)
+    {
+        foreach (ContactPoint contact in collision.contacts)
         {
-            transform.position = new Vector3(
-                transform.position.x,
-                0f,
-                transform.position.z
-            );
-
-            verticalVelocity = 0f;
-            isGrounded = true;
+            if (contact.normal.y > 0.5f)
+            {
+                isGrounded = true;
+                return;
+            }
         }
     }
-}
 
+    void OnCollisionExit(Collision collision)
+    {
+        isGrounded = false;
+    }
+}
