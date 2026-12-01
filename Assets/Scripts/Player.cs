@@ -62,12 +62,12 @@ public class Player : MonoBehaviour
             moveInput.y
         );
 
-        Vector3 velocity = rb.velocity;
+        Vector3 velocity = rb.linearVelocity;
 
         velocity.x = move.x * moveSpeed;
         velocity.z = move.z * moveSpeed;
 
-        rb.velocity = velocity;
+        rb.linearVelocity = velocity;
 
         // Jump
         if (jumpRequested && isGrounded)

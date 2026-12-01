@@ -1,4 +1,6 @@
 ﻿<Solution>
+  <Project Path="MazeGenerator.Runtime.csproj" />
   <Project Path="Assembly-CSharp-Editor.csproj" />
+  <Project Path="MazeGenerator.Editor.csproj" />
   <Project Path="Assembly-CSharp.csproj" />
 </Solution>
