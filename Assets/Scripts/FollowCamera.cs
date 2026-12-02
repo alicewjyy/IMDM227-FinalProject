@@ -1,76 +1,108 @@
-
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class FollowCamera : MonoBehaviour
 {
     public Transform player;
 
-    public Vector3 offset = new Vector3(0f, 5f, -8f);
-
-    public float smoothSpeed = 2f;
-
-    public float rotationSpeed = 3f;
-
+    public float cameraDistance = 4f;
+    public float cameraHeight = 2f;
     public float lookHeight = 1.5f;
 
-    private Vector3 lastPlayerPosition;
-    private Quaternion followRotation;
+    public float rotateSpeed = 90f;
 
-    void Start()
+    public float positionSmooth = 10f;
+    public float rotationSmooth = 10f;
+
+    private float yaw;
+
+    public Vector3 CameraForward =>
+        Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
+
+    public Vector3 CameraRight =>
+        Quaternion.Euler(0f, yaw, 0f) * Vector3.right;
+
+    private void Start()
     {
-        if (player == null) return;
+        yaw = player.eulerAngles.y;
 
-        lastPlayerPosition = player.position;
-
-        followRotation = Quaternion.LookRotation(player.forward);
+        UpdateCameraPosition();
     }
 
-    void LateUpdate()
+    private void Update()
     {
-        if (player == null) return;
+        Keyboard keyboard = Keyboard.current;
 
-        // Detect player's movement direction
-        Vector3 movement = player.position - lastPlayerPosition;
-        lastPlayerPosition = player.position;
+        if (keyboard == null)
+            return;
 
-        // Ignore vertical movement
-        movement.y = 0f;
+        if (keyboard.oKey.isPressed)
+            yaw -= rotateSpeed * Time.deltaTime;
 
-        // Smoothly rotate camera toward movement direction
-        if (movement.magnitude > 0.01f)
-        {
-            Quaternion targetFollowRotation =
-                Quaternion.LookRotation(movement.normalized);
+        if (keyboard.pKey.isPressed)
+            yaw += rotateSpeed * Time.deltaTime;
+    }
 
-            followRotation = Quaternion.Slerp(
-                followRotation,
-                targetFollowRotation,
-                rotationSpeed * Time.deltaTime
-            );
-        }
+    private void LateUpdate()
+    {
+        if (player == null)
+            return;
 
-        // Camera position follows the smoothed direction
-        Vector3 targetPosition = player.position
-                                 + followRotation * offset;
+        Quaternion cameraRotation =
+            Quaternion.Euler(0f, yaw, 0f);
+
+        Vector3 targetPosition =
+            player.position +
+            Vector3.up * cameraHeight +
+            cameraRotation * Vector3.back * cameraDistance;
+
+        float positionFactor =
+            1f - Mathf.Exp(-positionSmooth * Time.deltaTime);
 
         transform.position = Vector3.Lerp(
             transform.position,
             targetPosition,
-            smoothSpeed * Time.deltaTime
+            positionFactor
         );
 
-        // Camera looks at player
-        Vector3 lookPosition = player.position
-                               + Vector3.up * lookHeight;
+        Vector3 lookPosition =
+            player.position + Vector3.up * lookHeight;
 
-        Quaternion targetRotation = Quaternion.LookRotation(
-            lookPosition - transform.position
-        );
+        Quaternion targetRotation =
+            Quaternion.LookRotation(
+                lookPosition - transform.position
+            );
+
+        float rotationFactor =
+            1f - Mathf.Exp(-rotationSmooth * Time.deltaTime);
 
         transform.rotation = Quaternion.Slerp(
             transform.rotation,
             targetRotation,
-            rotationSpeed * Time.deltaTime
+            rotationFactor
         );
     }
+
+    private void UpdateCameraPosition()
+    {
+        Quaternion cameraRotation =
+            Quaternion.Euler(0f, yaw, 0f);
+
+        transform.position =
+            player.position +
+            Vector3.up * cameraHeight +
+            cameraRotation * Vector3.back * cameraDistance;
+
+        Vector3 lookPosition =
+            player.position + Vector3.up * lookHeight;
+
+        transform.rotation =
+            Quaternion.LookRotation(
+                lookPosition - transform.position
+            );
+    }
 }
+
+
+
+

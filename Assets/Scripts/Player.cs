@@ -5,25 +5,31 @@ using UnityEngine.InputSystem;
 public class Player : MonoBehaviour
 {
     public float moveSpeed = 5f;
-    public float turnSpeed = 120f;
     public float jumpForce = 5f;
 
-    private Rigidbody rb;
+    public Transform cameraTransform;
 
+    private Rigidbody rb;
     private Vector2 moveInput;
+
     private bool jumpRequested;
     private bool isGrounded;
 
-    void Awake()
+    private void Awake()
     {
         rb = GetComponent<Rigidbody>();
 
         // Prevent the player from tipping over
-        rb.constraints |= RigidbodyConstraints.FreezeRotationX;
-        rb.constraints |= RigidbodyConstraints.FreezeRotationZ;
+        rb.constraints |= RigidbodyConstraints.FreezeRotation;
+
+        // Automatically find Main Camera if not assigned
+        if (cameraTransform == null && Camera.main != null)
+        {
+            cameraTransform = Camera.main.transform;
+        }
     }
 
-    void Update()
+    private void Update()
     {
         Keyboard keyboard = Keyboard.current;
 
@@ -44,36 +50,41 @@ public class Player : MonoBehaviour
         if (keyboard.dKey.isPressed)
             moveInput.x += 1f;
 
+        moveInput = Vector2.ClampMagnitude(moveInput, 1f);
+
         if (keyboard.spaceKey.wasPressedThisFrame && isGrounded)
         {
             jumpRequested = true;
         }
     }
 
-    void FixedUpdate()
+    private void FixedUpdate()
     {
-        // Rotate player left or right
-        float turn = moveInput.x;
 
-        Quaternion turnRotation = Quaternion.Euler(
-            0f,
-            turn * turnSpeed * Time.fixedDeltaTime,
-            0f
-        );
+        // Get the camera's forward direction
+        Vector3 forward = cameraTransform.forward;
+        forward.y = 0f;
+        forward.Normalize();
 
-        rb.MoveRotation(rb.rotation * turnRotation);
+        // Get the camera's right direction
+        Vector3 right = cameraTransform.right;
+        right.y = 0f;
+        right.Normalize();
 
-        // Move relative to player's facing direction
-        Vector3 move = transform.forward * moveInput.y;
+        // WASD movement relative to camera
+        Vector3 moveDirection =
+            forward * moveInput.y +
+            right * moveInput.x;
+
+        moveDirection = Vector3.ClampMagnitude(moveDirection, 1f);
 
         Vector3 velocity = rb.linearVelocity;
 
-        velocity.x = move.x * moveSpeed;
-        velocity.z = move.z * moveSpeed;
+        velocity.x = moveDirection.x * moveSpeed;
+        velocity.z = moveDirection.z * moveSpeed;
 
         rb.linearVelocity = velocity;
 
-        // Jump
         if (jumpRequested && isGrounded)
         {
             rb.AddForce(
@@ -87,7 +98,7 @@ public class Player : MonoBehaviour
         jumpRequested = false;
     }
 
-    void OnCollisionStay(Collision collision)
+    private void OnCollisionStay(Collision collision)
     {
         foreach (ContactPoint contact in collision.contacts)
         {
@@ -99,8 +110,11 @@ public class Player : MonoBehaviour
         }
     }
 
-    void OnCollisionExit(Collision collision)
+    private void OnCollisionExit(Collision collision)
     {
         isGrounded = false;
     }
 }
+
+
+
