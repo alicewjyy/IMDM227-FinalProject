@@ -10,7 +10,7 @@ public class FollowCamera : MonoBehaviour
     public float lookHeight = 1.5f;
 
     public float rotateSpeed = 90f;
-    public float proxyRadius = 0.25f;
+    public float proxyRadius = 0.05f;
     public float proxyFollowSpeed = 8f;
     public float proxyMaxSpeed = 15f;
     public float rotationSmooth = 10f;
