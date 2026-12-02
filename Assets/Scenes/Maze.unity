@@ -6149,10 +6149,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FollowCamera
   player: {fileID: 541210334}
   cameraDistance: 1
-  cameraHeight: 4
+  cameraHeight: 3
   lookHeight: 1.5
   rotateSpeed: 120
-  positionSmooth: 8
+  proxyRadius: 0.25
+  proxyFollowSpeed: 8
+  proxyMaxSpeed: 15
   rotationSmooth: 8
 --- !u!114 &223392294
 MonoBehaviour:

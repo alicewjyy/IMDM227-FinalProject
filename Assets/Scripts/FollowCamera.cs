@@ -10,11 +10,15 @@ public class FollowCamera : MonoBehaviour
     public float lookHeight = 1.5f;
 
     public float rotateSpeed = 90f;
-
-    public float positionSmooth = 10f;
+    public float proxyRadius = 0.25f;
+    public float proxyFollowSpeed = 8f;
+    public float proxyMaxSpeed = 15f;
     public float rotationSmooth = 10f;
 
     private float yaw;
+
+    private Rigidbody proxyRb;
+    private Transform proxyTransform;
 
     public Vector3 CameraForward =>
         Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
@@ -26,7 +30,63 @@ public class FollowCamera : MonoBehaviour
     {
         yaw = player.eulerAngles.y;
 
-        UpdateCameraPosition();
+        CreateCameraProxy();
+
+        transform.position = proxyTransform.position;
+        UpdateCameraRotation();
+    }
+
+    private void CreateCameraProxy()
+    {
+        GameObject proxy = new GameObject("CameraProxy");
+
+        Quaternion cameraRotation =
+            Quaternion.Euler(0f, yaw, 0f);
+
+        Vector3 initialPosition =
+            player.position +
+            Vector3.up * cameraHeight +
+            cameraRotation * Vector3.back * cameraDistance;
+
+        proxy.transform.position = initialPosition;
+
+        proxyTransform = proxy.transform;
+
+        SphereCollider sphere =
+            proxy.AddComponent<SphereCollider>();
+
+        sphere.radius = proxyRadius;
+
+        Rigidbody rb =
+            proxy.AddComponent<Rigidbody>();
+
+        rb.useGravity = false;
+        rb.mass = 1f;
+        rb.linearDamping = 2f;
+        rb.angularDamping = 5f;
+
+        rb.interpolation =
+            RigidbodyInterpolation.Interpolate;
+
+        rb.collisionDetectionMode =
+            CollisionDetectionMode.ContinuousDynamic;
+
+        rb.constraints =
+            RigidbodyConstraints.FreezeRotation;
+
+        proxyRb = rb;
+
+        Collider[] playerColliders =
+            player.GetComponentsInChildren<Collider>();
+
+        foreach (Collider playerCollider in playerColliders)
+        {
+            Physics.IgnoreCollision(
+                sphere,
+                playerCollider,
+                true
+            );
+        }
     }
 
     private void Update()
@@ -43,9 +103,9 @@ public class FollowCamera : MonoBehaviour
             yaw += rotateSpeed * Time.deltaTime;
     }
 
-    private void LateUpdate()
+    private void FixedUpdate()
     {
-        if (player == null)
+        if (player == null || proxyRb == null)
             return;
 
         Quaternion cameraRotation =
@@ -56,22 +116,43 @@ public class FollowCamera : MonoBehaviour
             Vector3.up * cameraHeight +
             cameraRotation * Vector3.back * cameraDistance;
 
-        float positionFactor =
-            1f - Mathf.Exp(-positionSmooth * Time.deltaTime);
+        Vector3 direction =
+            targetPosition - proxyRb.position;
 
-        transform.position = Vector3.Lerp(
-            transform.position,
-            targetPosition,
-            positionFactor
+        Vector3 targetVelocity =
+            direction * proxyFollowSpeed;
+
+        targetVelocity = Vector3.ClampMagnitude(
+            targetVelocity,
+            proxyMaxSpeed
         );
 
+        proxyRb.linearVelocity = targetVelocity;
+    }
+
+    private void LateUpdate()
+    {
+        if (proxyTransform == null || player == null)
+            return;
+
+        transform.position = proxyTransform.position;
+
+        UpdateCameraRotation();
+    }
+
+    private void UpdateCameraRotation()
+    {
         Vector3 lookPosition =
             player.position + Vector3.up * lookHeight;
 
+        Vector3 direction =
+            lookPosition - transform.position;
+
+        if (direction.sqrMagnitude < 0.001f)
+            return;
+
         Quaternion targetRotation =
-            Quaternion.LookRotation(
-                lookPosition - transform.position
-            );
+            Quaternion.LookRotation(direction);
 
         float rotationFactor =
             1f - Mathf.Exp(-rotationSmooth * Time.deltaTime);
@@ -82,26 +163,8 @@ public class FollowCamera : MonoBehaviour
             rotationFactor
         );
     }
-
-    private void UpdateCameraPosition()
-    {
-        Quaternion cameraRotation =
-            Quaternion.Euler(0f, yaw, 0f);
-
-        transform.position =
-            player.position +
-            Vector3.up * cameraHeight +
-            cameraRotation * Vector3.back * cameraDistance;
-
-        Vector3 lookPosition =
-            player.position + Vector3.up * lookHeight;
-
-        transform.rotation =
-            Quaternion.LookRotation(
-                lookPosition - transform.position
-            );
-    }
 }
+
 
 
 
