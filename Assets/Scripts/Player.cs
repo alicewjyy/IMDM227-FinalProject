@@ -5,8 +5,7 @@ using UnityEngine.InputSystem;
 public class Player : MonoBehaviour
 {
     public float moveSpeed = 5f;
-
-    // Jump settings
+    public float turnSpeed = 120f;
     public float jumpForce = 5f;
 
     private Rigidbody rb;
@@ -20,7 +19,8 @@ public class Player : MonoBehaviour
         rb = GetComponent<Rigidbody>();
 
         // Prevent the player from tipping over
-        rb.freezeRotation = true;
+        rb.constraints |= RigidbodyConstraints.FreezeRotationX;
+        rb.constraints |= RigidbodyConstraints.FreezeRotationZ;
     }
 
     void Update()
@@ -44,9 +44,6 @@ public class Player : MonoBehaviour
         if (keyboard.dKey.isPressed)
             moveInput.x += 1f;
 
-        moveInput = moveInput.normalized;
-
-        // Jump
         if (keyboard.spaceKey.wasPressedThisFrame && isGrounded)
         {
             jumpRequested = true;
@@ -55,12 +52,19 @@ public class Player : MonoBehaviour
 
     void FixedUpdate()
     {
-        // Horizontal movement
-        Vector3 move = new Vector3(
-            moveInput.x,
+        // Rotate player left or right
+        float turn = moveInput.x;
+
+        Quaternion turnRotation = Quaternion.Euler(
             0f,
-            moveInput.y
+            turn * turnSpeed * Time.fixedDeltaTime,
+            0f
         );
+
+        rb.MoveRotation(rb.rotation * turnRotation);
+
+        // Move relative to player's facing direction
+        Vector3 move = transform.forward * moveInput.y;
 
         Vector3 velocity = rb.linearVelocity;
 
@@ -72,7 +76,11 @@ public class Player : MonoBehaviour
         // Jump
         if (jumpRequested && isGrounded)
         {
-            rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
+            rb.AddForce(
+                Vector3.up * jumpForce,
+                ForceMode.Impulse
+            );
+
             isGrounded = false;
         }
 

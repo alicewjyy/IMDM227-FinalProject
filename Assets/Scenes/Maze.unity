@@ -6129,7 +6129,7 @@ GameObject:
   - component: {fileID: 223392298}
   - component: {fileID: 223392299}
   m_Layer: 0
-  m_Name: Main Camera (1)
+  m_Name: Main Camera
   m_TagString: MainCamera
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6148,8 +6148,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FollowCamera
   player: {fileID: 541210334}
-  offset: {x: 0, y: 5, z: -8}
+  offset: {x: 0, y: 3, z: -2}
   smoothSpeed: 1
+  rotationSpeed: 20
   lookHeight: 1.5
 --- !u!114 &223392294
 MonoBehaviour:
@@ -15649,6 +15650,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Player
   moveSpeed: 5
+  turnSpeed: 120
   jumpForce: 5
 --- !u!65 &541210337
 BoxCollider:
