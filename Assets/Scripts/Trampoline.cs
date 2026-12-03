@@ -1,4 +1,3 @@
-
 using UnityEngine;
 
 public class Trampoline : MonoBehaviour
@@ -14,14 +13,16 @@ public class Trampoline : MonoBehaviour
 
             if (playerRb != null)
             {
-                // Reset downward velocity
-                playerRb.linearVelocity = new Vector3(
-                    playerRb.linearVelocity.x,
-                    0f,
-                    playerRb.linearVelocity.z
-                );
+                // Freeze horizontal position
+                playerRb.constraints =
+                    RigidbodyConstraints.FreezePositionX |
+                    RigidbodyConstraints.FreezePositionZ |
+                    RigidbodyConstraints.FreezeRotation;
 
-                // Launch player upward
+                // Reset velocity
+                playerRb.linearVelocity = Vector3.zero;
+
+                // Launch player vertically
                 playerRb.AddForce(
                     Vector3.up * bounceForce,
                     ForceMode.Impulse
