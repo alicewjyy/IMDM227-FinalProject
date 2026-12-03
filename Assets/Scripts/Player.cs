@@ -7,6 +7,9 @@ public class Player : MonoBehaviour
     public float moveSpeed = 5f;
     public float jumpForce = 5f;
 
+    public float acceleration = 20f;
+    public float deceleration = 25f;
+
     public Transform cameraTransform;
 
     private Rigidbody rb;
@@ -21,6 +24,7 @@ public class Player : MonoBehaviour
 
         // Prevent the player from tipping over
         rb.constraints |= RigidbodyConstraints.FreezeRotation;
+        rb.interpolation = RigidbodyInterpolation.Interpolate;
 
         // Automatically find Main Camera if not assigned
         if (cameraTransform == null && Camera.main != null)
@@ -79,6 +83,22 @@ public class Player : MonoBehaviour
         moveDirection = Vector3.ClampMagnitude(moveDirection, 1f);
 
         Vector3 velocity = rb.linearVelocity;
+
+        Vector3 targetVelocity = moveDirection * moveSpeed;
+        Vector3 horizontalVelocity = new Vector3(velocity.x, 0f, velocity.z);
+        float rate;
+        if (moveInput.sqrMagnitude > 0f)
+        {
+            rate = acceleration;
+        } else
+        {
+            rate = deceleration;
+        }
+        horizontalVelocity = Vector3.MoveTowards(horizontalVelocity,
+            targetVelocity,
+            rate * Time.fixedDeltaTime
+        );
+           
 
         velocity.x = moveDirection.x * moveSpeed;
         velocity.z = moveDirection.z * moveSpeed;
