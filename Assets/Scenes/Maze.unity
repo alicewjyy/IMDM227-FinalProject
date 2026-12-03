@@ -3879,7 +3879,7 @@ MonoBehaviour:
   cameraDistance: 1
   cameraHeight: 3
   lookHeight: 1.5
-  rotateSpeed: 120
+  rotateSpeed: 80
   proxyRadius: 0.25
   proxyFollowSpeed: 8
   proxyMaxSpeed: 15
