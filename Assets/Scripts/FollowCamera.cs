@@ -3,26 +3,31 @@ using UnityEngine.InputSystem;
 
 public class FollowCamera : MonoBehaviour
 {
+    // Player
     public Transform player;
 
-    public float cameraDistance = 4f;
-    public float cameraHeight = 2f;
+    // Camera Position
+    public float cameraDistance = 1.5f;
+    public float cameraHeight = 3f;
     public float lookHeight = 1.5f;
 
-    public float rotateSpeed = 90f;
-    public float proxyRadius = 0.25f;
-    public float proxyFollowSpeed = 8f;
-    public float proxyMaxSpeed = 15f;
+    // Camera Rotation
+    public float rotateSpeed = 80f;
     public float rotationSmooth = 8f;
+    public float minPitch = -30f;
+    public float maxPitch = 45f;
 
-    public float minPitch = -40f;
-    public float maxPitch = 60f;
+    // Camera Collision
+    public float proxyRadius = 0.25f;
+    public float proxySmoothTime = 0.08f;
 
     private float yaw;
     private float pitch;
 
     private Rigidbody proxyRb;
     private Transform proxyTransform;
+
+    private Vector3 proxySmoothVelocity;
 
     public Vector3 CameraForward =>
         Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
@@ -32,7 +37,6 @@ public class FollowCamera : MonoBehaviour
 
     private void Start()
     {
-
         yaw = player.eulerAngles.y;
         pitch = 0f;
 
@@ -131,16 +135,19 @@ public class FollowCamera : MonoBehaviour
             Vector3.up * cameraHeight +
             cameraRotation * Vector3.back * cameraDistance;
 
-        Vector3 direction =
-            targetPosition - proxyRb.position;
+        Vector3 smoothPosition =
+            Vector3.SmoothDamp(
+                proxyRb.position,
+                targetPosition,
+                ref proxySmoothVelocity,
+                proxySmoothTime,
+                Mathf.Infinity,
+                Time.fixedDeltaTime
+            );
 
         Vector3 targetVelocity =
-            direction * proxyFollowSpeed;
-
-        targetVelocity = Vector3.ClampMagnitude(
-            targetVelocity,
-            proxyMaxSpeed
-        );
+            (smoothPosition - proxyRb.position) /
+            Time.fixedDeltaTime;
 
         proxyRb.linearVelocity = targetVelocity;
     }
@@ -173,6 +180,8 @@ public class FollowCamera : MonoBehaviour
 
         proxyRb.linearVelocity = Vector3.zero;
         proxyRb.angularVelocity = Vector3.zero;
+
+        proxySmoothVelocity = Vector3.zero;
 
         transform.position = newPosition;
 
@@ -209,7 +218,6 @@ public class FollowCamera : MonoBehaviour
         );
     }
 }
-
 
 
 
