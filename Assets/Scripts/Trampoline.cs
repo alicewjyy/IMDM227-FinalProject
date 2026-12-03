@@ -16,7 +16,6 @@ public class Trampoline : MonoBehaviour
                 // Freeze horizontal position
                 playerRb.constraints =
                     RigidbodyConstraints.FreezePositionX |
-                    RigidbodyConstraints.FreezePositionZ |
                     RigidbodyConstraints.FreezeRotation;
 
                 // Reset velocity
