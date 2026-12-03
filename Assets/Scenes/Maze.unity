@@ -9384,8 +9384,8 @@ Rigidbody:
   m_UseGravity: 1
   m_IsKinematic: 0
   m_Interpolate: 1
-  m_Constraints: 80
-  m_CollisionDetection: 0
+  m_Constraints: 112
+  m_CollisionDetection: 2
 --- !u!114 &541210336
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9402,6 +9402,10 @@ MonoBehaviour:
   jumpForce: 5
   acceleration: 20
   deceleration: 25
+  wallBounceForce: 2
+  wallBounceDuration: 0.12
+  wallBounceCooldown: 0.35
+  minImpactSpeed: 2
   cameraTransform: {fileID: 223392297}
 --- !u!65 &541210337
 BoxCollider:
@@ -25914,7 +25918,7 @@ BoxCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 1
+  m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3

@@ -9,6 +9,16 @@ public class Player : MonoBehaviour
 
     public float acceleration = 20f;
     public float deceleration = 25f;
+    [Header("Wall Collision")]
+    public float wallBounceForce = 2f;
+    public float wallBounceDuration = 0.12f;
+    public float wallBounceCooldown = 0.35f;
+    public float minImpactSpeed = 2f;
+    public float airBounceMultiplier = 0.7f;
+
+    private float bounceTimer = 0f;
+    private float bounceCooldownTimer = 0f;
+    private Vector3 previousVelocity;
 
     public Transform cameraTransform;
 
@@ -64,6 +74,20 @@ public class Player : MonoBehaviour
 
     private void FixedUpdate()
     {
+        // Update collision cooldown
+        bounceCooldownTimer = Mathf.Max(0f, bounceCooldownTimer - Time.fixedDeltaTime);
+
+        if (bounceTimer > 0f)
+        {
+            bounceTimer -= Time.fixedDeltaTime;
+            jumpRequested = false;
+            return;
+        }
+
+        if (cameraTransform == null)
+        {
+            return;
+        }
 
         // Get the camera's forward direction
         Vector3 forward = cameraTransform.forward;
@@ -104,6 +128,8 @@ public class Player : MonoBehaviour
         velocity.z = moveDirection.z * moveSpeed;
 
         rb.linearVelocity = velocity;
+        // Save movement velocity before collision with wall
+        previousVelocity = rb.linearVelocity;
 
         if (jumpRequested && isGrounded)
         {
@@ -116,6 +142,55 @@ public class Player : MonoBehaviour
         }
 
         jumpRequested = false;
+    }
+
+    private void OnCollisionEnter(Collision collision)
+    {
+        // Prevent repeated bouncing
+        if (bounceCooldownTimer > 0f)
+        {
+            return;
+        } 
+
+        foreach (ContactPoint contact in collision.contacts)
+        {
+            if (Mathf.Abs(contact.normal.y) > 0.3f)
+            {
+                continue;
+            }
+
+            Vector3 wallNormal = contact.normal;
+            wallNormal.y = 0f;
+            wallNormal.Normalize();
+
+            float impactSpeed = -Vector3.Dot(previousVelocity, wallNormal);
+
+            if (impactSpeed < minImpactSpeed)
+            {
+                continue;
+            }
+
+            // Calculate knockback direction
+            float bounceForce = wallBounceForce;
+
+            if (!isGrounded)
+            {
+                bounceForce *= airBounceMultiplier;
+            }
+
+            Vector3 bounceVelocity = wallNormal * bounceForce;
+
+            rb.linearVelocity = new Vector3(
+                bounceVelocity.x,
+                rb.linearVelocity.y,
+                bounceVelocity.z
+            );
+
+            bounceTimer = wallBounceDuration;
+            bounceCooldownTimer = wallBounceCooldown;
+
+            return;
+        }
     }
 
     private void OnCollisionStay(Collision collision)
