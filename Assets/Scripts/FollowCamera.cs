@@ -140,6 +140,36 @@ public class FollowCamera : MonoBehaviour
         UpdateCameraRotation();
     }
 
+public void TeleportCamera()
+{
+    if (player == null || proxyRb == null)
+        return;
+
+    // Calculate the camera's new position
+    Quaternion cameraRotation =
+        Quaternion.Euler(0f, yaw, 0f);
+
+    Vector3 newPosition =
+        player.position +
+        Vector3.up * cameraHeight +
+        cameraRotation * Vector3.back * cameraDistance;
+
+    // Instantly move the camera proxy
+    proxyRb.position = newPosition;
+    proxyTransform.position = newPosition;
+
+    // Stop all previous movement
+    proxyRb.linearVelocity = Vector3.zero;
+    proxyRb.angularVelocity = Vector3.zero;
+
+    // Move the actual camera
+    transform.position = newPosition;
+
+    // Update camera direction
+    UpdateCameraRotation();
+}
+
+
     private void UpdateCameraRotation()
     {
         Vector3 lookPosition =

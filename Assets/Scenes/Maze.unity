@@ -26218,7 +26218,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4578ce1e85f9fa94b94f0dc38937febf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WallTeleport
+  player: {fileID: 541210334}
   teleportDestination: {fileID: 113625584}
+  followCamera: {fileID: 223392293}
 --- !u!1 &1393943341
 GameObject:
   m_ObjectHideFlags: 0
@@ -27429,14 +27431,14 @@ Light:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1480149543}
   m_Enabled: 1
-  serializedVersion: 11
+  serializedVersion: 12
   m_Type: 2
   m_Color: {r: 1, g: 0.68202, b: 0.0990566, a: 1}
   m_Intensity: 0
   m_Range: 5
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
-  m_CookieSize: 10
+  m_CookieSize2D: {x: 10, y: 10}
   m_Shadows:
     m_Type: 0
     m_Resolution: -1
@@ -34725,6 +34727,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!33 &1931591869
 MeshFilter:
