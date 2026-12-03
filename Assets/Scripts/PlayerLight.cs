@@ -32,6 +32,7 @@ public class PlayerLight : MonoBehaviour
     private float flashRangeBonus = 0f;
 
     private int lightCount = 0;
+    public int LightCount => lightCount;
 
     // void Start()
     // {
