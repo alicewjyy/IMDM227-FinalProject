@@ -13,15 +13,14 @@ public class Trampoline : MonoBehaviour
 
             if (playerRb != null)
             {
-                // Freeze horizontal position
-                playerRb.constraints =
-                    RigidbodyConstraints.FreezePositionX |
-                    RigidbodyConstraints.FreezeRotation;
+                // Reset downward velocity
+                playerRb.linearVelocity = new Vector3(
+                    playerRb.linearVelocity.x,
+                    0f,
+                    playerRb.linearVelocity.z
+                );
 
-                // Reset velocity
-                playerRb.linearVelocity = Vector3.zero;
-
-                // Launch player vertically
+                // Launch player upward
                 playerRb.AddForce(
                     Vector3.up * bounceForce,
                     ForceMode.Impulse
