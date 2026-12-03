@@ -9,7 +9,6 @@ public class Player : MonoBehaviour
 
     public float acceleration = 20f;
     public float deceleration = 25f;
-    [Header("Wall Collision")]
     public float wallBounceForce = 2f;
     public float wallBounceDuration = 0.12f;
     public float wallBounceCooldown = 0.35f;

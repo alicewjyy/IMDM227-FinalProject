@@ -10,12 +10,16 @@ public class FollowCamera : MonoBehaviour
     public float lookHeight = 1.5f;
 
     public float rotateSpeed = 90f;
-    public float proxyRadius = 0.05f;
+    public float proxyRadius = 0.25f;
     public float proxyFollowSpeed = 8f;
     public float proxyMaxSpeed = 15f;
-    public float rotationSmooth = 10f;
+    public float rotationSmooth = 8f;
+
+    public float minPitch = -40f;
+    public float maxPitch = 60f;
 
     private float yaw;
+    private float pitch;
 
     private Rigidbody proxyRb;
     private Transform proxyTransform;
@@ -28,11 +32,14 @@ public class FollowCamera : MonoBehaviour
 
     private void Start()
     {
+
         yaw = player.eulerAngles.y;
+        pitch = 0f;
 
         CreateCameraProxy();
 
         transform.position = proxyTransform.position;
+
         UpdateCameraRotation();
     }
 
@@ -96,11 +103,19 @@ public class FollowCamera : MonoBehaviour
         if (keyboard == null)
             return;
 
-        if (keyboard.oKey.isPressed)
+        if (keyboard.leftArrowKey.isPressed)
             yaw -= rotateSpeed * Time.deltaTime;
 
-        if (keyboard.pKey.isPressed)
+        if (keyboard.rightArrowKey.isPressed)
             yaw += rotateSpeed * Time.deltaTime;
+
+        if (keyboard.upArrowKey.isPressed)
+            pitch += rotateSpeed * Time.deltaTime;
+
+        if (keyboard.downArrowKey.isPressed)
+            pitch -= rotateSpeed * Time.deltaTime;
+
+        pitch = Mathf.Clamp(pitch, minPitch, maxPitch);
     }
 
     private void FixedUpdate()
@@ -140,49 +155,49 @@ public class FollowCamera : MonoBehaviour
         UpdateCameraRotation();
     }
 
-public void TeleportCamera()
-{
-    if (player == null || proxyRb == null)
-        return;
+    public void TeleportCamera()
+    {
+        if (player == null || proxyRb == null)
+            return;
 
-    // Calculate the camera's new position
-    Quaternion cameraRotation =
-        Quaternion.Euler(0f, yaw, 0f);
+        Quaternion cameraRotation =
+            Quaternion.Euler(0f, yaw, 0f);
 
-    Vector3 newPosition =
-        player.position +
-        Vector3.up * cameraHeight +
-        cameraRotation * Vector3.back * cameraDistance;
+        Vector3 newPosition =
+            player.position +
+            Vector3.up * cameraHeight +
+            cameraRotation * Vector3.back * cameraDistance;
 
-    // Instantly move the camera proxy
-    proxyRb.position = newPosition;
-    proxyTransform.position = newPosition;
+        proxyRb.position = newPosition;
+        proxyTransform.position = newPosition;
 
-    // Stop all previous movement
-    proxyRb.linearVelocity = Vector3.zero;
-    proxyRb.angularVelocity = Vector3.zero;
+        proxyRb.linearVelocity = Vector3.zero;
+        proxyRb.angularVelocity = Vector3.zero;
 
-    // Move the actual camera
-    transform.position = newPosition;
+        transform.position = newPosition;
 
-    // Update camera direction
-    UpdateCameraRotation();
-}
-
+        UpdateCameraRotation();
+    }
 
     private void UpdateCameraRotation()
     {
+        if (player == null)
+            return;
+
         Vector3 lookPosition =
             player.position + Vector3.up * lookHeight;
 
-        Vector3 direction =
+        Vector3 lookDirection =
             lookPosition - transform.position;
 
-        if (direction.sqrMagnitude < 0.001f)
+        if (lookDirection.sqrMagnitude < 0.001f)
             return;
 
+        Quaternion baseRotation =
+            Quaternion.LookRotation(lookDirection);
+
         Quaternion targetRotation =
-            Quaternion.LookRotation(direction);
+            baseRotation * Quaternion.Euler(-pitch, 0f, 0f);
 
         float rotationFactor =
             1f - Mathf.Exp(-rotationSmooth * Time.deltaTime);
@@ -194,6 +209,9 @@ public void TeleportCamera()
         );
     }
 }
+
+
+
 
 
 

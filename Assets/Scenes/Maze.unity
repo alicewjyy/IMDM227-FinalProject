@@ -3864,6 +3864,8 @@ MonoBehaviour:
   proxyFollowSpeed: 8
   proxyMaxSpeed: 15
   rotationSmooth: 8
+  minPitch: -30
+  maxPitch: 45
 --- !u!114 &223392294
 MonoBehaviour:
   m_ObjectHideFlags: 0
