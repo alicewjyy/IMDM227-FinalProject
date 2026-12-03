@@ -1,5 +1,6 @@
 
 using UnityEngine;
+using System.Collections;
 
 public class WallTrigger : MonoBehaviour
 {
@@ -11,10 +12,18 @@ public class WallTrigger : MonoBehaviour
     {
         if (other.CompareTag("Player") && !activated)
         {
-            // Make the wall appear
-            wall.SetActive(true);
-
             activated = true;
+            StartCoroutine(ActivateWall());
         }
     }
+
+    private IEnumerator ActivateWall()
+    {
+        // Wait 2 seconds
+        yield return new WaitForSeconds(2f);
+
+        // Make the wall appear
+        wall.SetActive(true);
+    }
 }
+
