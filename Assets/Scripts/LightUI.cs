@@ -7,24 +7,20 @@ public class LightUI : MonoBehaviour
 
     public Light playerLight;
 
-    public Color activeColor = Color.yellow;
+    // set color
+	public Color activeColor = Color.yellow;
     public Color inactiveColor = Color.gray;
 
     private void Update()
     {
-        if (playerLight == null || lightCircles == null)
-            return;
-
         float intensity = playerLight.intensity;
 
-        // Calculate active circles
+        // determine the number of lit circles based on light intensity
         int activeCount = Mathf.Clamp(
-            Mathf.RoundToInt((intensity - 0.1f) / 0.2f),
-            0,
-            10
+            Mathf.RoundToInt((intensity - 0.1f) / 0.2f),0,10
         );
 
-        // Update circle colors
+        // update circle colors
         for (int i = 0; i < lightCircles.Length; i++)
         {
             if (lightCircles[i] != null)

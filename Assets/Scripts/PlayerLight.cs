@@ -3,25 +3,24 @@ using System.Collections;
 
 public class PlayerLight : MonoBehaviour
 {
-    [Header("Player Light")]
+    // layer light
     public Light playerLight;
 
+	// changes when collecting fires
     public float intensityIncrease = 0.5f;
     public float rangeIncrease = 1.5f;
-
     public float maxIntensity = 8f;
     public float maxRange = 15f;
-    
     public float transitionSpeed = 2f;
 
-    [Header("Collection")]
+    // collection
     public float collectRadius = 2.5f;
     public float collectAnimationDuration = 0.6f;
     public float orbitHeight = 1.2f;
     public float orbitRadius = 0.8f;
     public float orbitSpeed = 720f;
 
-    [Header("Feedback")]
+    // feedback
     public float pickupFlashIntensity = 1.2f;
     public float pickupFlashRange = 1.5f;
     public float flashFadeSpeed = 4f;
@@ -34,106 +33,32 @@ public class PlayerLight : MonoBehaviour
     private int lightCount = 0;
     public int LightCount => lightCount;
 
-    // void Start()
-    // {
-    //     if (playerLight == null)
-    //     {
-    //         playerLight = GetComponent<Light>();
-    //     }
-
-    //     if (playerLight != null)
-    //     {
-    //         targetIntensity = playerLight.intensity;
-    //         targetRange = playerLight.range;
-    //     }
-    // }
-
-    // void Update()
-    // {
-    //     if (playerLight == null) return;
-
-    //     playerLight.intensity = Mathf.MoveTowards(
-    //         playerLight.intensity,
-    //         targetIntensity,
-    //         transitionSpeed * Time.deltaTime
-    //     );
-
-    //     playerLight.range = Mathf.MoveTowards(
-    //         playerLight.range,
-    //         targetRange,
-    //         transitionSpeed * Time.deltaTime
-    //     );
-    // }
-
-    // void OnTriggerEnter(Collider other)
-    // {
-    //     if (other.CompareTag("Light"))
-    //     {
-    //         CollectLight(other.gameObject);
-    //     }
-    // }
-
-    // void CollectLight(GameObject orb)
-    // {
-    //     lightCount++;
-
-    //     targetIntensity = Mathf.Min(
-    //         targetIntensity + intensityIncrease,
-    //         maxIntensity
-    //     );
-
-    //     targetRange = Mathf.Min(
-    //         targetRange + rangeIncrease,
-    //         maxRange
-    //     );
-
-    //     Destroy(orb);
-
-    //     Debug.Log("Collected light! Total: " + lightCount);
-    // }
-
     private void Start()
     {
-        if (playerLight == null)
-        {
-            playerLight = GetComponent<Light>();
-        }
-
-        if (playerLight != null)
-        {
             targetIntensity = playerLight.intensity;
             targetRange = playerLight.range;
-        }
     }
 
     private void Update()
     {
-        if (playerLight == null) return;
-
         DetectNearbyLights();
 
         flashIntensityBonus = Mathf.MoveTowards(
-            flashIntensityBonus,
-            0f,
-            flashFadeSpeed * Time.deltaTime
+            flashIntensityBonus, 0f, flashFadeSpeed * Time.deltaTime
         );
 
         flashRangeBonus = Mathf.MoveTowards(
-            flashRangeBonus,
-            0f,
-            flashFadeSpeed * Time.deltaTime
+            flashRangeBonus, 0f, flashFadeSpeed * Time.deltaTime
         );
 
         playerLight.intensity = Mathf.MoveTowards(
-            playerLight.intensity,
-            targetIntensity + flashIntensityBonus,
+            playerLight.intensity, targetIntensity + flashIntensityBonus,
             transitionSpeed * Time.deltaTime
         );
 
         playerLight.range = Mathf.MoveTowards(
-            playerLight.range,
-            targetRange + flashRangeBonus,
-            transitionSpeed * Time.deltaTime
+            playerLight.range, targetRange + flashRangeBonus, 
+			transitionSpeed * Time.deltaTime
         );
     }
 
@@ -274,8 +199,6 @@ public class PlayerLight : MonoBehaviour
 
         flashIntensityBonus += pickupFlashIntensity;
         flashRangeBonus += pickupFlashRange;
-
-        Debug.Log("Collected light! Total: " + lightCount);
     }
 
     private void OnDrawGizmosSelected()
