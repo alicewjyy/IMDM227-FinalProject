@@ -1,13 +1,13 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-[RequireComponent(typeof(Rigidbody))]
 public class Player : MonoBehaviour
 {
-    public float moveSpeed = 5f;
+    // adjustable parameters
+	public float moveSpeed = 5f;
     public float jumpForce = 5f;
-
-    public float acceleration = 20f;
+    
+	public float acceleration = 20f;
     public float deceleration = 25f;
     public float wallBounceForce = 2f;
     public float wallBounceDuration = 0.12f;
@@ -19,37 +19,35 @@ public class Player : MonoBehaviour
     private float bounceCooldownTimer = 0f;
     private Vector3 previousVelocity;
 
-    public Transform cameraTransform;
-
-    private Rigidbody rb;
+    // get the transform of camera
+	public Transform cameraTransform;
+    // get player's rigidbody
+	private Rigidbody rb;
+	// save WASD input
     private Vector2 moveInput;
-
+	
+	// jump/ground detection
     private bool jumpRequested;
     private bool isGrounded;
 
-    private void Awake()
+    // initialize
+	private void Awake()
     {
         rb = GetComponent<Rigidbody>();
 
-        // Prevent the player from tipping over
+        // prevent the player from tipping over
         rb.constraints |= RigidbodyConstraints.FreezeRotation;
-        rb.interpolation = RigidbodyInterpolation.Interpolate;
-
-        // Automatically find Main Camera if not assigned
-        if (cameraTransform == null && Camera.main != null)
-        {
-            cameraTransform = Camera.main.transform;
-        }
+        // make the camera movement smoother
+		rb.interpolation = RigidbodyInterpolation.Interpolate;
     }
 
     private void Update()
     {
-        Keyboard keyboard = Keyboard.current;
+        // get current keyboard
+		Keyboard keyboard = Keyboard.current;
 
-        if (keyboard == null)
-            return;
-
-        moveInput = Vector2.zero;
+        // use Vector2 to store 2D input
+		moveInput = Vector2.zero;
 
         if (keyboard.wKey.isPressed)
             moveInput.y += 1f;
@@ -63,9 +61,11 @@ public class Player : MonoBehaviour
         if (keyboard.dKey.isPressed)
             moveInput.x += 1f;
 
-        moveInput = Vector2.ClampMagnitude(moveInput, 1f);
+        // limit diagonal movement speed
+		moveInput = Vector2.ClampMagnitude(moveInput, 1f);
 
-        if (keyboard.spaceKey.wasPressedThisFrame && isGrounded)
+        // jump condition: spacebar pressed & player is grounded
+		if (keyboard.spaceKey.wasPressedThisFrame && isGrounded)
         {
             jumpRequested = true;
         }
@@ -73,7 +73,7 @@ public class Player : MonoBehaviour
 
     private void FixedUpdate()
     {
-        // Update collision cooldown
+        // update collision cooldown
         bounceCooldownTimer = Mathf.Max(0f, bounceCooldownTimer - Time.fixedDeltaTime);
 
         if (bounceTimer > 0f)
@@ -83,29 +83,27 @@ public class Player : MonoBehaviour
             return;
         }
 
-        if (cameraTransform == null)
-        {
-            return;
-        }
-
-        // Get the camera's forward direction
+        // get the camera's forward direction
         Vector3 forward = cameraTransform.forward;
-        forward.y = 0f;
+        // keep only the horizontal direction of the camera 
+		// to prevent different camera angles from affecting movement
+		forward.y = 0f;
+		// normalize the vectors to ensure consistent movement magnitude
         forward.Normalize();
 
-        // Get the camera's right direction
+        // get the camera's right direction
         Vector3 right = cameraTransform.right;
         right.y = 0f;
         right.Normalize();
 
         // WASD movement relative to camera
-        Vector3 moveDirection =
-            forward * moveInput.y +
-            right * moveInput.x;
+        Vector3 moveDirection = forward * moveInput.y + right * moveInput.x;
 
-        moveDirection = Vector3.ClampMagnitude(moveDirection, 1f);
+        // limit diagonal movement speed
+		moveDirection = Vector3.ClampMagnitude(moveDirection, 1f);
 
-        Vector3 velocity = rb.linearVelocity;
+        // calculate acceleration and deceleration
+		Vector3 velocity = rb.linearVelocity;
 
         Vector3 targetVelocity = moveDirection * moveSpeed;
         Vector3 horizontalVelocity = new Vector3(velocity.x, 0f, velocity.z);
@@ -117,35 +115,32 @@ public class Player : MonoBehaviour
         {
             rate = deceleration;
         }
-        horizontalVelocity = Vector3.MoveTowards(horizontalVelocity,
-            targetVelocity,
-            rate * Time.fixedDeltaTime
-        );
-           
+        horizontalVelocity = Vector3.MoveTowards
+		(horizontalVelocity, targetVelocity, rate * Time.fixedDeltaTime );
 
-        velocity.x = moveDirection.x * moveSpeed;
-        velocity.z = moveDirection.z * moveSpeed;
+        velocity.x = horizontalVelocity.x;
+		velocity.z = horizontalVelocity.z;
 
         rb.linearVelocity = velocity;
         // Save movement velocity before collision with wall
         previousVelocity = rb.linearVelocity;
 
-        if (jumpRequested && isGrounded)
-        {
-            rb.AddForce(
-                Vector3.up * jumpForce,
-                ForceMode.Impulse
-            );
 
+        // apply jump force
+		if (jumpRequested && isGrounded)
+        {
+            rb.AddForce( Vector3.up * jumpForce, ForceMode.Impulse );
+			// prevent the player from jumping repeatedly while in the air
             isGrounded = false;
         }
-
         jumpRequested = false;
     }
+    
 
-    private void OnCollisionEnter(Collision collision)
+	// wall bounce
+	private void OnCollisionEnter(Collision collision)
     {
-        // Prevent repeated bouncing
+        // prevent repeated bouncing
         if (bounceCooldownTimer > 0f)
         {
             return;
@@ -169,7 +164,7 @@ public class Player : MonoBehaviour
                 continue;
             }
 
-            // Calculate knockback direction
+            // calculate knockback direction
             float bounceForce = wallBounceForce;
 
             if (!isGrounded)
@@ -192,6 +187,7 @@ public class Player : MonoBehaviour
         }
     }
 
+	// ground check
     private void OnCollisionStay(Collision collision)
     {
         foreach (ContactPoint contact in collision.contacts)
@@ -204,6 +200,7 @@ public class Player : MonoBehaviour
         }
     }
 
+	// prevent air jumps
     private void OnCollisionExit(Collision collision)
     {
         isGrounded = false;
