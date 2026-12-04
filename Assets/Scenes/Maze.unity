@@ -30163,10 +30163,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerLight
   playerLight: {fileID: 1393943344}
-  intensityIncrease: 1
-  rangeIncrease: 2
-  maxIntensity: 10.1
-  maxRange: 21
+  intensityIncrease: 0.2
+  rangeIncrease: 0.3
+  maxIntensity: 2.1
+  maxRange: 3.1
   transitionSpeed: 1.5
   collectRadius: 1
   collectAnimationDuration: 1.8
