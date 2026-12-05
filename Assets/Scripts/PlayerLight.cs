@@ -25,6 +25,10 @@ public class PlayerLight : MonoBehaviour
     public float pickupFlashRange = 1.5f;
     public float flashFadeSpeed = 4f;
 
+    // sound effect
+    public AudioSource audioSource;
+    public AudioClip fireCollectSound;
+
     private float targetIntensity;
     private float targetRange;
     private float flashIntensityBonus = 0f;
@@ -89,6 +93,8 @@ public class PlayerLight : MonoBehaviour
     {
         collectible.isBeingCollected = true;
 
+        PlayCollectionSound();
+
         Collider col = collectible.GetComponent<Collider>();
         if (col != null) col.enabled = false;
 
@@ -138,6 +144,8 @@ public class PlayerLight : MonoBehaviour
     {
         orb.tag = "Untagged";
 
+        PlayCollectionSound();
+
         Collider col = orb.GetComponent<Collider>();
         if (col != null) col.enabled = false;
 
@@ -183,6 +191,14 @@ public class PlayerLight : MonoBehaviour
         Destroy(orb);
     }
 
+    private void PlayCollectionSound()
+    {
+        if (audioSource != null && fireCollectSound != null)
+        {
+            audioSource.PlayOneShot(fireCollectSound);
+        }
+    }
+
     private void ApplyLightUpgrade()
     {
         lightCount++;
@@ -199,6 +215,7 @@ public class PlayerLight : MonoBehaviour
 
         flashIntensityBonus += pickupFlashIntensity;
         flashRangeBonus += pickupFlashRange;
+
     }
 
     private void OnDrawGizmosSelected()
