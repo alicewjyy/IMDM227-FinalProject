@@ -31,6 +31,10 @@ public class PlayerLight : MonoBehaviour
 
     private float targetIntensity;
     private float targetRange;
+
+    // for enemy test
+    private float baseIntensity;
+    private float baseRange;
     private float flashIntensityBonus = 0f;
     private float flashRangeBonus = 0f;
 
@@ -41,6 +45,9 @@ public class PlayerLight : MonoBehaviour
     {
             targetIntensity = playerLight.intensity;
             targetRange = playerLight.range;
+
+            baseIntensity = targetIntensity;
+            baseRange = targetRange;
     }
 
     private void Update()
@@ -216,6 +223,31 @@ public class PlayerLight : MonoBehaviour
         flashIntensityBonus += pickupFlashIntensity;
         flashRangeBonus += pickupFlashRange;
 
+    }
+
+    public bool TryConsumeOneFire()
+    {
+        // cannot shoot without collected fire
+        if (lightCount <= 0)
+        {
+            return false;
+        }
+
+        // consume one collected fire
+        lightCount--;
+
+        // recalculate player's light
+        targetIntensity = Mathf.Min(
+            baseIntensity + lightCount * intensityIncrease,
+            maxIntensity
+        );
+
+        targetRange = Mathf.Min(
+            baseRange + lightCount * rangeIncrease,
+            maxRange
+        );
+
+        return true;
     }
 
     private void OnDrawGizmosSelected()
