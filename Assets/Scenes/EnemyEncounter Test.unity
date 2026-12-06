@@ -7318,7 +7318,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DisappearedDoor
   playerLight: {fileID: 0}
-  requiredLights: 5
+  requiredLights: 1
   activationDistance: 1
   doorVisual: {fileID: 596525586}
   doorCollider: {fileID: 338943680}
@@ -45983,7 +45983,7 @@ MonoBehaviour:
   enemyPrefab: {fileID: 6919886780930333228, guid: ab88e4d7dd92c455a98e5f375fc19b0d, type: 3}
   enemySpawnPoint: {fileID: 705236921}
   player: {fileID: 541210334}
-  activationDelay: 2
+  activationDelay: 3
 --- !u!65 &2109037182
 BoxCollider:
   m_ObjectHideFlags: 0

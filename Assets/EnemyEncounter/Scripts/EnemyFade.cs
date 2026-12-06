@@ -1,25 +1,92 @@
-
 using UnityEngine;
+using UnityEngine.Rendering;
 using System.Collections;
+using System.Collections.Generic;
 
 public class EnemyFade : MonoBehaviour
 {
-    // animation settings
+    // fade settings
     public float fadeInDuration = 1.5f;
     public float fadeOutDuration = 1.5f;
 
-    private Material[] materials;
+    public GameObject enemyVisual;
+
+    private Renderer[] renderers;
+
+    // original and temporary materials
+    private List<Material[]> originalMaterials =
+        new List<Material[]>();
+
+    private List<Material[]> fadeMaterials =
+        new List<Material[]>();
+
+    private List<Material> runtimeMaterials =
+        new List<Material>();
+
+    private List<Color> originalColors =
+        new List<Color>();
+
+    private float currentOpacity = 0f;
     private bool isVanishing = false;
+
     public bool IsSpawned { get; private set; } = false;
     public bool IsVanishing => isVanishing;
 
     private void Awake()
     {
-        // get individual material instances
-        Renderer enemyRenderer = GetComponentInChildren<Renderer>();
-        materials = enemyRenderer.materials;
+        if (enemyVisual == null)
+        {
+            enemyVisual = gameObject;
+        }
 
-        // enemy starts completely invisible
+        // get all character renderers
+        renderers =
+            enemyVisual.GetComponentsInChildren<Renderer>();
+
+        foreach (Renderer enemyRenderer in renderers)
+        {
+            Material[] originals =
+                enemyRenderer.sharedMaterials;
+
+            Material[] copies =
+                new Material[originals.Length];
+
+            originalMaterials.Add(originals);
+
+            // create temporary material copies
+            for (int i = 0; i < originals.Length; i++)
+            {
+                if (originals[i] == null)
+                    continue;
+
+                Material mat = new Material(originals[i]);
+
+                copies[i] = mat;
+
+                if (mat.HasProperty("_BaseColor"))
+                {
+                    runtimeMaterials.Add(mat);
+
+                    originalColors.Add(
+                        mat.GetColor("_BaseColor")
+                    );
+
+                    ConfigureTransparent(mat);
+                }
+                else
+                {
+                    Debug.LogWarning(
+                        "Unsupported fade material: " +
+                        mat.name
+                    );
+                }
+            }
+
+            fadeMaterials.Add(copies);
+        }
+
+        // start with transparent material copies
+        UseFadeMaterials();
         SetOpacity(0f);
     }
 
@@ -28,29 +95,113 @@ public class EnemyFade : MonoBehaviour
         StartCoroutine(SpawnRoutine());
     }
 
-    private IEnumerator SpawnRoutine()
+    private void ConfigureTransparent(Material mat)
     {
-        yield return StartCoroutine(
-            FadeRoutine(0f, 1f, fadeInDuration));
+        // configure URP transparent surface
+        mat.SetFloat("_Surface", 1f);
+        mat.SetFloat("_Blend", 0f);
 
-        IsSpawned = true;
+        // disable alpha clipping during fade
+        mat.SetFloat("_AlphaClip", 0f);
+        mat.DisableKeyword("_ALPHATEST_ON");
+
+        // disable preserved specular lighting
+        if (mat.HasProperty("_BlendModePreserveSpecular"))
+        {
+            mat.SetFloat(
+                "_BlendModePreserveSpecular", 0f
+            );
+        }
+
+        // configure alpha blending
+        mat.SetInt(
+            "_SrcBlend", (int)BlendMode.SrcAlpha
+        );
+
+        mat.SetInt(
+            "_DstBlend", (int)BlendMode.OneMinusSrcAlpha
+        );
+
+        mat.SetInt(
+            "_SrcBlendAlpha", (int)BlendMode.One
+        );
+
+        mat.SetInt(
+            "_DstBlendAlpha",
+            (int)BlendMode.OneMinusSrcAlpha
+        );
+
+        mat.SetInt("_ZWrite", 0);
+
+        mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+
+        mat.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+        mat.DisableKeyword("_ALPHAMODULATE_ON");
+
+        mat.SetOverrideTag(
+            "RenderType", "Transparent"
+        );
+
+        mat.renderQueue =
+            (int)RenderQueue.Transparent;
+
+        // prevent visible shadows during fade
+        mat.SetShaderPassEnabled(
+            "ShadowCaster", false
+        );
+    }
+
+    private void UseFadeMaterials()
+    {
+        for (int i = 0; i < renderers.Length; i++)
+        {
+            renderers[i].sharedMaterials =
+                fadeMaterials[i];
+        }
+    }
+
+    private void RestoreOriginalMaterials()
+    {
+        for (int i = 0; i < renderers.Length; i++)
+        {
+            renderers[i].sharedMaterials =
+                originalMaterials[i];
+        }
     }
 
     private void SetOpacity(float opacity)
     {
-        foreach (Material mat in materials)
+        currentOpacity = opacity;
+
+        for (int i = 0; i < runtimeMaterials.Count; i++)
         {
-            Color color = mat.GetColor("_BaseColor");
+            Color color = originalColors[i];
 
-            color.a = opacity;
+            color.a *= opacity;
 
-            mat.SetColor("_BaseColor", color);
+            runtimeMaterials[i].SetColor(
+                "_BaseColor", color
+            );
         }
     }
 
-    private IEnumerator FadeRoutine(float startAlpha,
-                                    float endAlpha,
-                                    float duration)
+    private IEnumerator SpawnRoutine()
+    {
+        // gradually appear
+        yield return StartCoroutine(
+            FadeRoutine(0f, 1f, fadeInDuration)
+        );
+
+        // restore normal character appearance
+        RestoreOriginalMaterials();
+
+        IsSpawned = true;
+    }
+
+    private IEnumerator FadeRoutine(
+        float startAlpha,
+        float endAlpha,
+        float duration)
     {
         float timer = 0f;
 
@@ -61,13 +212,15 @@ public class EnemyFade : MonoBehaviour
             timer += Time.deltaTime;
 
             float t = Mathf.Clamp01(timer / duration);
-            float smoothT = Mathf.SmoothStep(0f, 1f, t);
 
-            float opacity = Mathf.Lerp(
-                startAlpha, endAlpha, smoothT
+            float smoothT =
+                Mathf.SmoothStep(0f, 1f, t);
+
+            SetOpacity(
+                Mathf.Lerp(
+                    startAlpha, endAlpha, smoothT
+                )
             );
-
-            SetOpacity(opacity);
 
             yield return null;
         }
@@ -84,18 +237,37 @@ public class EnemyFade : MonoBehaviour
 
         StopAllCoroutines();
 
+        // switch back to transparent materials
+        UseFadeMaterials();
+        SetOpacity(currentOpacity);
+
         StartCoroutine(VanishRoutine());
     }
 
     private IEnumerator VanishRoutine()
     {
-        float currentAlpha =
-            materials[0].GetColor("_BaseColor").a;
-
+        // gradually disappear
         yield return StartCoroutine(
-            FadeRoutine(currentAlpha, 0f, fadeOutDuration)
+            FadeRoutine(
+                currentOpacity,
+                0f,
+                fadeOutDuration
+            )
         );
 
         Destroy(gameObject);
+    }
+
+    private void OnDestroy()
+    {
+        // clean up temporary material copies
+        foreach (Material[] copies in fadeMaterials)
+        {
+            foreach (Material mat in copies)
+            {
+                if (mat != null)
+                    Destroy(mat);
+            }
+        }
     }
 }
