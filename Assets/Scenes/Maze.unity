@@ -17522,6 +17522,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Trampoline
   bounceForce: 15
+  bounceSound: {fileID: 8300000, guid: e8e15b614f5424b63b7b2d7282a17c10, type: 3}
 --- !u!136 &832915795
 CapsuleCollider:
   m_ObjectHideFlags: 0

@@ -4,10 +4,30 @@ public class Trampoline : MonoBehaviour
 {
     public float bounceForce = 15f;
 
+    public AudioClip bounceSound;
+
+    private AudioSource audioSource;
+
+    private void Awake()
+    {
+        audioSource = GetComponent<AudioSource>();
+
+        if (audioSource == null)
+        {
+            audioSource = gameObject.AddComponent<AudioSource>();
+        }
+    }
+
     private void OnCollisionEnter(Collision collision)
     {
         if (collision.gameObject.CompareTag("Player"))
         {
+            // Play sound
+            if (bounceSound != null)
+            {
+                audioSource.PlayOneShot(bounceSound);
+            }
+
             Rigidbody playerRb =
                 collision.gameObject.GetComponent<Rigidbody>();
 
