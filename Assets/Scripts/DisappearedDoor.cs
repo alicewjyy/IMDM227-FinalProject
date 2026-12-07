@@ -3,22 +3,21 @@ using UnityEngine;
 
 public class DisappearedDoor : MonoBehaviour
 {
-    [Header("Player Reference")]
     public PlayerLight playerLight;
 
-    [Header("Door Requirements")]
     public int requiredLights = 2;
     public float activationDistance = 3f;
 
-    [Header("Door Animation")]
     public Transform doorVisual;
     public Collider doorCollider;
     public float disappearDuration = 1.5f;
 
-    [Header("Visual Effects")]
     public Light doorGlow;
     public float glowIntensity = 4f;
     public ParticleSystem disappearParticles;
+
+    // Door sound effect (directly select AudioClip in Inspector)
+    public AudioClip doorSound;
 
     private bool isOpening = false;
 
@@ -62,6 +61,15 @@ public class DisappearedDoor : MonoBehaviour
     private IEnumerator OpenDoor()
     {
         isOpening = true;
+
+        // Play door sound when activated
+        if (doorSound != null)
+        {
+            AudioSource.PlayClipAtPoint(
+                doorSound,
+                transform.position
+            );
+        }
 
         Vector3 originalScale = doorVisual.localScale;
 
@@ -108,9 +116,6 @@ public class DisappearedDoor : MonoBehaviour
         {
             doorGlow.intensity = 0f;
         }
-
-        Debug.Log("Door unlocked! Required lights: "
-                  + requiredLights);
     }
 
     private void OnDrawGizmosSelected()
@@ -123,3 +128,5 @@ public class DisappearedDoor : MonoBehaviour
         );
     }
 }
+
+

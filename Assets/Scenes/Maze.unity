@@ -5176,6 +5176,7 @@ MonoBehaviour:
   doorGlow: {fileID: 176848556}
   glowIntensity: 6
   disappearParticles: {fileID: 0}
+  doorSound: {fileID: 8300000, guid: 47655e83e1808438a96932fad0670423, type: 3}
 --- !u!1001 &235840270
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -7262,6 +7263,7 @@ MonoBehaviour:
   doorGlow: {fileID: 1738780565}
   glowIntensity: 6
   disappearParticles: {fileID: 0}
+  doorSound: {fileID: 8300000, guid: 47655e83e1808438a96932fad0670423, type: 3}
 --- !u!1 &344652647
 GameObject:
   m_ObjectHideFlags: 0
@@ -13067,6 +13069,7 @@ MonoBehaviour:
   doorGlow: {fileID: 460630105}
   glowIntensity: 6
   disappearParticles: {fileID: 0}
+  doorSound: {fileID: 8300000, guid: 47655e83e1808438a96932fad0670423, type: 3}
 --- !u!1 &596525585
 GameObject:
   m_ObjectHideFlags: 0
@@ -44133,6 +44136,7 @@ MonoBehaviour:
   doorGlow: {fileID: 1480149544}
   glowIntensity: 6
   disappearParticles: {fileID: 0}
+  doorSound: {fileID: 8300000, guid: 47655e83e1808438a96932fad0670423, type: 3}
 --- !u!4 &2057928419
 Transform:
   m_ObjectHideFlags: 0
