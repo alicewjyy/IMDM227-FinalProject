@@ -5398,6 +5398,7 @@ MonoBehaviour:
   doorGlow: {fileID: 176848556}
   glowIntensity: 6
   disappearParticles: {fileID: 0}
+  doorSound: {fileID: 0}
 --- !u!1001 &235840270
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -7805,6 +7806,7 @@ MonoBehaviour:
   doorGlow: {fileID: 1738780565}
   glowIntensity: 6
   disappearParticles: {fileID: 0}
+  doorSound: {fileID: 0}
 --- !u!1 &344652647
 GameObject:
   m_ObjectHideFlags: 0
@@ -13780,6 +13782,7 @@ MonoBehaviour:
   doorGlow: {fileID: 460630105}
   glowIntensity: 6
   disappearParticles: {fileID: 0}
+  doorSound: {fileID: 0}
 --- !u!1 &596525585
 GameObject:
   m_ObjectHideFlags: 0
@@ -18682,6 +18685,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Trampoline
   bounceForce: 15
+  bounceSound: {fileID: 0}
 --- !u!136 &832915795
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -32916,6 +32920,7 @@ MonoBehaviour:
   player: {fileID: 541210334}
   teleportDestination: {fileID: 113625584}
   followCamera: {fileID: 223392293}
+  teleportSound: {fileID: 0}
 --- !u!1 &1393943341
 GameObject:
   m_ObjectHideFlags: 0
@@ -33976,7 +33981,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2e41e25a5f4d2455587d29516fdddb02, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MenuManager
-  gameplayScene: EnemyEncounter Test
+  gameplayScene: Maze
   selectionScene: Selection
   defaultButton: {fileID: 780903238}
 --- !u!1 &1453839258
@@ -46497,6 +46502,7 @@ MonoBehaviour:
   doorGlow: {fileID: 1480149544}
   glowIntensity: 6
   disappearParticles: {fileID: 0}
+  doorSound: {fileID: 0}
 --- !u!4 &2057928419
 Transform:
   m_ObjectHideFlags: 0
