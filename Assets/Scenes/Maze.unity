@@ -2596,7 +2596,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2885e25e329aba04889b5305a9e4ab07, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EndUIPopup
-  uiPanel: {fileID: 0}
+  uiPanel: {fileID: 558148771}
 --- !u!65 &122403759
 BoxCollider:
   m_ObjectHideFlags: 0
