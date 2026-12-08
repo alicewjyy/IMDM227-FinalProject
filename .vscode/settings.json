@@ -67,5 +67,5 @@
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
-    "dotnet.defaultSolution": "IMDM227-FinalProject.slnx"
+    "dotnet.defaultSolution": "IMDM227-Final Project.slnx"
 }
