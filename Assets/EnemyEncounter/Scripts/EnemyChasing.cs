@@ -89,9 +89,19 @@ public class EnemyChasing : MonoBehaviour
                 agent.isStopped = true;
             }
 
-            Debug.Log("Game Over: Enemy caught player!");
+            // activate game over UI
+            GameOverManager gameOverManager =
+                FindFirstObjectByType<GameOverManager>();
 
-            Time.timeScale = 0f;
+            if (gameOverManager != null)
+            {
+                gameOverManager.ShowGameOver();
+            }
+            else
+            {
+                Debug.LogWarning("GameOverManager not found.");
+                Time.timeScale = 0f;
+            }
         }
     }
 

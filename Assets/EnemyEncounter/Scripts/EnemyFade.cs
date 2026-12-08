@@ -9,6 +9,11 @@ public class EnemyFade : MonoBehaviour
     public float fadeInDuration = 1.5f;
     public float fadeOutDuration = 1.5f;
 
+    // enemy sound effects
+    public AudioSource audioSource;
+    public AudioClip spawnSound;
+    public AudioClip vanishSound;
+
     public GameObject enemyVisual;
 
     private Renderer[] renderers;
@@ -92,6 +97,12 @@ public class EnemyFade : MonoBehaviour
 
     private void Start()
     {
+        // play enemy spawning sound
+        if (audioSource != null && spawnSound != null)
+        {
+            audioSource.PlayOneShot(spawnSound);
+        }
+
         StartCoroutine(SpawnRoutine());
     }
 
@@ -236,6 +247,12 @@ public class EnemyFade : MonoBehaviour
         isVanishing = true;
 
         StopAllCoroutines();
+
+        // play enemy disappearing sound
+        if (audioSource != null && vanishSound != null)
+        {
+            audioSource.PlayOneShot(vanishSound);
+        }
 
         // switch back to transparent materials
         UseFadeMaterials();

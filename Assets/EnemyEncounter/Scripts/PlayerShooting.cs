@@ -10,6 +10,10 @@ public class PlayerShooting : MonoBehaviour
     public Transform firePoint;
     public FireAmmo ammoPrefab;
 
+    // shooting sound
+    public AudioSource shootingAudio;
+    public AudioClip shootSound;
+
     private Vector3 shootDirection = Vector3.forward;
 
     private void Update()
@@ -108,6 +112,12 @@ public class PlayerShooting : MonoBehaviour
         {
             Debug.Log("No fire available!");
             return;
+        }
+
+        // play fire shooting sound
+        if (shootingAudio != null && shootSound != null)
+        {
+            shootingAudio.PlayOneShot(shootSound);
         }
 
         // spawn projectile
