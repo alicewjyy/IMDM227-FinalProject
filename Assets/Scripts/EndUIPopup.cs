@@ -2,8 +2,9 @@ using UnityEngine;
 
 public class EndUIPopup : MonoBehaviour
 {
-    //add it to inspector so UI can be dragged in
+    //adds it to inspector so UI can be dragged in
     public GameObject uiPanel;
+    
     //when triggered by player, UI activates
     private void OnTriggerEnter(Collider other)
     {
