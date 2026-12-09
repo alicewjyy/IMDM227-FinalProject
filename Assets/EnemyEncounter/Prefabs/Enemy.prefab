@@ -326,7 +326,7 @@ MonoBehaviour:
   fadeInDuration: 3
   fadeOutDuration: 2.5
   audioSource: {fileID: -502633809489926946}
-  spawnSound: {fileID: 8300000, guid: 9ffdfc6523f3c4aa188676806fb79be0, type: 3}
+  spawnSound: {fileID: 8300000, guid: 107ff6043610b48638aa76bbb95fcc4f, type: 3}
   vanishSound: {fileID: 8300000, guid: 602ac013c0281478e97e96e4d099121c, type: 3}
   enemyVisual: {fileID: 3345961494040878448}
 --- !u!195 &7727439661650506739
