@@ -30346,6 +30346,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Enemy Encounter
       objectReference: {fileID: 0}
+    - target: {fileID: 8757855237525652803, guid: d547bb21da04b4481b3bd1ad05b3975e, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -34486,6 +34490,10 @@ PrefabInstance:
     - target: {fileID: 2080009927485069769, guid: 7d6f947bc1ea54ce8b8b20b41ec15d91, type: 3}
       propertyPath: m_Name
       value: GameOverCanvas
+      objectReference: {fileID: 0}
+    - target: {fileID: 2080009927485069769, guid: 7d6f947bc1ea54ce8b8b20b41ec15d91, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2247783670406653456, guid: 7d6f947bc1ea54ce8b8b20b41ec15d91, type: 3}
       propertyPath: 'gameplayUI.Array.data[0]'
@@ -48945,21 +48953,5 @@ SceneRoots:
   - {fileID: 1238276212}
   - {fileID: 1919843982}
   - {fileID: 380600022}
-  - {fileID: 104631462}
-  - {fileID: 615143197}
-  - {fileID: 1354818060}
-  - {fileID: 793074658}
-  - {fileID: 339303327}
-  - {fileID: 1166289641}
-  - {fileID: 162011600}
-  - {fileID: 1846296000}
-  - {fileID: 1837477057}
-  - {fileID: 1464556339}
-  - {fileID: 171678988}
-  - {fileID: 2060279599}
-  - {fileID: 1529785075}
-  - {fileID: 1596798484}
-  - {fileID: 212464408}
-  - {fileID: 1796465064}
   - {fileID: 1301130088}
   - {fileID: 1478445374}
