@@ -7762,7 +7762,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DisappearedDoor
   playerLight: {fileID: 0}
-  requiredLights: 5
+  requiredLights: 2
   activationDistance: 1
   doorVisual: {fileID: 596525586}
   doorCollider: {fileID: 338943680}
