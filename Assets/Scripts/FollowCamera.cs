@@ -149,9 +149,6 @@ public class FollowCamera : MonoBehaviour
 	// when player is teleported
     public void TeleportCamera()
     {
-        if (player == null || proxyRb == null)
-            return;
-
         Quaternion cameraRotation =
             Quaternion.Euler(0f, yaw, 0f);
 
